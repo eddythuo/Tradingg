@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forex Pre-Trade Checklist v4</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0d0f14; color: #e0e0e0; min-height: 100vh; padding: 20px; }
+  h1 { text-align: center; color: #c9a84c; font-size: 1.3rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: #666; font-size: 0.75rem; margin-bottom: 4px; letter-spacing: 1px; }
+  .version { text-align: center; color: #444; font-size: 0.7rem; margin-bottom: 14px; }
+
+  /* CLOCKS */
+  .clock-bar { background: #13161e; border: 1px solid #1e2230; border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .clock-item { text-align: center; }
+  .clock-label { font-size: 0.62rem; color: #555; text-transform: uppercase; letter-spacing: 1px; }
+  .clock-time { font-size: 0.88rem; font-weight: 700; color: #c9a84c; font-variant-numeric: tabular-nums; }
+  .clock-status { font-size: 0.62rem; margin-top: 1px; }
+  .clock-status.open { color: #55e077; }
+  .clock-status.closed { color: #e05555; }
+
+  /* SESSION REF */
+  .session-times { background: #13161e; border: 1px solid #1e2230; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+  .session-times-title { font-size: 0.65rem; color: #555; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .session-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #1a1d25; }
+  .session-row:last-child { border-bottom: none; }
+  .session-name { font-size: 0.75rem; color: #888; }
+  .session-time-nbi { font-size: 0.75rem; color: #c9a84c; font-weight: 600; }
+  .session-note { font-size: 0.65rem; color: #555; }
+
+  /* SCORE */
+  .score-bar { background: #1a1d25; border: 1px solid #222; border-radius: 12px; padding: 14px 20px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .score-label { font-size: 0.78rem; color: #888; }
+  .score-value { font-size: 1.8rem; font-weight: 700; color: #c9a84c; }
+  .score-max { font-size: 0.9rem; color: #555; }
+  .verdict { font-size: 0.82rem; font-weight: 600; padding: 5px 14px; border-radius: 20px; text-align: center; }
+  .verdict.no-trade { background: #2a1a1a; color: #e05555; }
+  .verdict.caution { background: #2a2a1a; color: #e0b055; }
+  .verdict.good { background: #1e2a1e; color: #88cc88; }
+  .verdict.take-trade { background: #1a2a1a; color: #55e077; }
+
+  /* PHASE LABELS */
+  .phase { background: #13161e; border: 1px solid #1e2230; border-radius: 6px; padding: 5px 10px; font-size: 0.68rem; color: #c9a84c; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; display: inline-block; }
+
+  .section { margin-bottom: 12px; }
+  .section-title { font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; color: #555; margin-bottom: 7px; border-left: 2px solid #333; padding-left: 8px; }
+
+  /* CHECK ITEMS */
+  .check-item { background: #1a1d25; border: 1px solid #222; border-radius: 10px; padding: 11px 13px; margin-bottom: 7px; display: flex; align-items: center; gap: 11px; cursor: pointer; transition: all 0.15s; }
+  .check-item:hover { border-color: #444; }
+  .check-item.checked { border-color: #2a4a2a; background: #141f14; }
+  .check-item.checked .check-box { background: #55e077; border-color: #55e077; }
+  .check-item.checked .check-box::after { opacity: 1; }
+  .check-box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #333; flex-shrink: 0; position: relative; transition: all 0.15s; }
+  .check-box::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.7rem; color: #000; font-weight: 900; opacity: 0; }
+  .check-content { flex: 1; }
+  .check-title { font-size: 0.83rem; color: #ccc; font-weight: 500; }
+  .check-sub { font-size: 0.7rem; color: #555; margin-top: 2px; }
+  .check-tool { font-size: 0.67rem; color: #c9a84c; margin-top: 3px; }
+  .check-item.checked .check-title { color: #55e077; }
+
+  /* BLOCKER ITEMS */
+  .blocker-item { background: #1a1214; border: 1px solid #2a1a1a; border-radius: 10px; padding: 11px 13px; margin-bottom: 7px; display: flex; align-items: center; gap: 11px; cursor: pointer; transition: all 0.15s; }
+  .blocker-item.checked { background: #1a1d25; border-color: #222; opacity: 0.5; }
+  .blocker-item .check-box { border-color: #e05555; }
+  .blocker-item.checked .check-box { background: #555; border-color: #555; }
+  .blocker-item.checked .check-box::after { opacity: 1; color: #fff; }
+  .blocker-title { font-size: 0.83rem; color: #e05555; font-weight: 500; }
+  .blocker-sub { font-size: 0.7rem; color: #7a3333; margin-top: 2px; }
+  .blocker-item.checked .blocker-title { color: #555; text-decoration: line-through; }
+
+  /* PAIR SCANNER */
+  .scanner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .pair-card { background: #1a1d25; border: 1px solid #222; border-radius: 10px; padding: 10px 12px; transition: all 0.2s; }
+  .pair-card.watchlist { border-color: #c9a84c; background: #1e1c13; }
+  .pair-card.skip { opacity: 0.35; }
+  .pair-name { font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .pair-dots { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #2a2d35; cursor: pointer; transition: all 0.15s; border: 1px solid #333; }
+  .dot.cot { }
+  .dot.dxY { }
+  .dot.sent { }
+  .dot.opt { }
+  .dot.lvl { }
+  .dot.lit { background: #55e077; border-color: #55e077; }
+  .dot-label { font-size: 0.58rem; color: #555; margin-top: 2px; text-align: center; }
+  .pair-dots-wrap { display: flex; gap: 6px; }
+  .dot-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .pair-actions { display: flex; gap: 6px; margin-top: 6px; }
+  .pair-btn { flex: 1; padding: 4px; border-radius: 6px; border: 1px solid #333; background: #141720; color: #666; font-size: 0.65rem; cursor: pointer; text-align: center; transition: all 0.15s; }
+  .pair-btn.watch.active { background: #1e1c13; border-color: #c9a84c; color: #c9a84c; }
+  .pair-btn.skip-btn.active { background: #1a1214; border-color: #555; color: #555; }
+  .pair-rank { font-size: 0.65rem; color: #555; }
+  .pair-rank span { color: #c9a84c; font-weight: 700; }
+
+  .scanner-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 4px; font-size: 0.65rem; color: #555; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: #55e077; }
+
+  .custom-pair-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .custom-pair-row input { flex: 1; background: #1a1d25; border: 1px solid #333; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; text-transform: uppercase; }
+  .custom-pair-row input::placeholder { color: #555; }
+  .custom-pair-row button { background: #c9a84c; border: none; color: #000; font-weight: 700; font-size: 0.78rem; padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  .custom-pair-row button:hover { background: #e0c060; }
+  .pair-btn.delete-btn { flex: 0; padding: 4px 8px; border-color: #2a1a1a; color: #e05555; }
+  .pair-btn.delete-btn:hover { background: #2a1a1a; border-color: #e05555; }
+  .watchlist-summary { background: #1e1c13; border: 1px solid #c9a84c33; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; min-height: 44px; }
+  .watchlist-title { font-size: 0.65rem; color: #c9a84c; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .watchlist-pairs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .watchlist-tag { background: #c9a84c; color: #000; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .watchlist-empty { font-size: 0.75rem; color: #444; }
+
+  .selected-pair-input { display: flex; gap: 8px; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .selected-pair-input label { font-size: 0.75rem; color: #666; }
+  .selected-pair-input input { background: #1a1d25; border: 1px solid #333; color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; width: 110px; text-align: center; text-transform: uppercase; }
+
+  /* BIAS */
+  .bias-toggle { display: flex; gap: 8px; margin-top: 6px; }
+  .bias-btn { flex: 1; padding: 6px; border-radius: 8px; border: 1px solid #333; background: #141720; color: #666; font-size: 0.72rem; cursor: pointer; text-align: center; transition: all 0.2s; }
+  .bias-btn.bull.active { background: #1a2a1a; border-color: #55e077; color: #55e077; }
+  .bias-btn.bear.active { background: #2a1a1a; border-color: #e05555; color: #e05555; }
+  .bias-btn.none.active { background: #2a2a1a; border-color: #e0b055; color: #e0b055; }
+
+  .notes-box { background: #1a1d25; border: 1px solid #222; border-radius: 10px; padding: 12px; width: 100%; color: #ccc; font-size: 0.82rem; font-family: inherit; resize: vertical; min-height: 80px; margin-top: 4px; }
+  .notes-box::placeholder { color: #444; }
+
+  .reset-btn { width: 100%; padding: 12px; background: #1a1d25; border: 1px solid #333; border-radius: 10px; color: #888; font-size: 0.8rem; cursor: pointer; margin-top: 10px; letter-spacing: 1px; transition: all 0.2s; }
+  .reset-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+
+  .divider { height: 1px; background: #1e2028; margin: 14px 0; }
+  .step-num { display: inline-block; background: #c9a84c; color: #000; font-size: 0.65rem; font-weight: 900; width: 18px; height: 18px; border-radius: 50%; text-align: center; line-height: 18px; margin-right: 6px; }
+</style>
+</head>
+<body>
+
+<h1>⚡ Forex Trade Checklist</h1>
+<p class="subtitle">Nairobi Time (EAT UTC+3)</p>
+<p class="version">v4.0 — Multi-Pair Scanner + Full Workflow</p>
+
+<!-- LIVE CLOCKS -->
+<div class="clock-bar">
+  <div class="clock-item">
+    <div class="clock-label">🇰🇪 Nairobi</div>
+    <div class="clock-time" id="naiClk">--:--:--</div>
+  </div>
+  <div class="clock-item">
+    <div class="clock-label">🇬🇧 London</div>
+    <div class="clock-time" id="lonClk">--:--:--</div>
+    <div class="clock-status" id="lonStatus">--</div>
+  </div>
+  <div class="clock-item">
+    <div class="clock-label">🇺🇸 New York</div>
+    <div class="clock-time" id="nyClk">--:--:--</div>
+    <div class="clock-status" id="nyStatus">--</div>
+  </div>
+</div>
+
+<!-- SESSION REFERENCE -->
+<div class="session-times">
+  <div class="session-times-title">📍 Session Reference — Nairobi Time</div>
+  <div class="session-row">
+    <span class="session-name">🇬🇧 London Kill Zone</span>
+    <span class="session-time-nbi">10am – 1pm</span>
+    <span class="session-note">Best setups</span>
+  </div>
+  <div class="session-row">
+    <span class="session-name">🇺🇸 NY Kill Zone</span>
+    <span class="session-time-nbi">3pm – 6pm</span>
+    <span class="session-note">Best setups</span>
+  </div>
+  <div class="session-row">
+    <span class="session-name">✂️ Options NY Cut</span>
+    <span class="session-time-nbi">6:00pm</span>
+    <span class="session-note">Options expire</span>
+  </div>
+  <div class="session-row">
+    <span class="session-name">🌏 Asian (avoid)</span>
+    <span class="session-time-nbi">3am – 9am</span>
+    <span class="session-note">Low liquidity</span>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ======================== -->
+<!-- PHASE 0: PAIR SCANNER -->
+<!-- ======================== -->
+<div class="phase">🔍 Phase 0 — Pair Scanner (Sunday + Every Morning)</div>
+
+<div class="section">
+  <div class="section-title">Tap dots to score each pair — then add top 2-3 to watchlist</div>
+
+  <div class="scanner-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#c9a84c"></div> COT</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#5588ff"></div> DXY</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ff88cc"></div> Sentiment</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#88ffee"></div> Options</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffaa55"></div> At Level</div>
+  </div>
+
+  <div class="scanner-grid" id="scannerGrid"></div>
+
+  <!-- CUSTOM PAIR -->
+  <div class="custom-pair-row">
+    <input type="text" id="customPairInput" placeholder="Add pair e.g. EURJPY" maxlength="10" onkeydown="if(event.key==='Enter')addCustomPair()" />
+    <button onclick="addCustomPair()">+ Add</button>
+  </div>
+  <div id="customPairError" style="font-size:0.68rem;color:#e05555;margin-bottom:6px;display:none;">Already exists or empty</div>
+
+  <div class="watchlist-summary">
+    <div class="watchlist-title">🎯 Today's Watchlist</div>
+    <div class="watchlist-pairs" id="watchlistPairs">
+      <span class="watchlist-empty">No pairs added yet</span>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ======================== -->
+<!-- PHASE 1: SUNDAY -->
+<!-- ======================== -->
+<div class="phase">📅 Phase 1 — Sunday (Weekly Prep)</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">1</span>COT Bias — Cotbase.com</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">COT checked for all major pairs — top pairs ranked</div>
+      <div class="check-sub">Non-commercials increasing longs or shorts — rank pairs by strength</div>
+      <div class="check-tool">→ Cotbase.com / Barchart.com — every Sunday</div>
+    </div>
+  </div>
+  <div class="bias-toggle">
+    <div class="bias-btn bull" onclick="setBias(this)">▲ Bullish</div>
+    <div class="bias-btn bear" onclick="setBias(this)">▼ Bearish</div>
+    <div class="bias-btn none" onclick="setBias(this)">— No Bias</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">2</span>Mark Weekly Levels — TradingView</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">Key H4/Daily levels marked for all watchlist pairs</div>
+      <div class="check-sub">Structure zones, order blocks, FVGs marked for the week ahead</div>
+      <div class="check-tool">→ TradingView H4/Daily — do Sunday evening</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ======================== -->
+<!-- PHASE 2: MORNING -->
+<!-- ======================== -->
+<div class="phase">🌅 Phase 2 — Every Morning Before 10am Nairobi</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">3</span>News Filter — Forexfactory.com</div>
+  <div class="blocker-item" onclick="toggleBlocker(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="blocker-title">No red folder news for watchlist pairs today</div>
+      <div class="blocker-sub">Avoid trading 30 mins before and after red news events</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">4</span>DXY Direction — TradingView</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">DXY trend and key levels identified for today</div>
+      <div class="check-sub">DXY direction filters which pairs on watchlist to prioritise</div>
+      <div class="check-tool">→ TradingView — search DXY, H4/Daily every morning</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">5</span>Sentiment — Myfxbook + Oanda</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">Sentiment checked for all watchlist pairs</div>
+      <div class="check-sub">Note which pairs have 70%+ retail on one side — strongest contrarian signal</div>
+      <div class="check-tool">→ Myfxbook.com/community/outlook + Oanda open orders</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">6</span>Option Expiry Levels — Investinglive.com</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">Large options ($500m+) marked for all watchlist pairs</div>
+      <div class="check-sub">Prioritise pairs where options level aligns with structure zone</div>
+      <div class="check-tool">→ Investinglive.com/Orders — before 10am Nairobi daily</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">7</span>Order Book Walls — Fastbull.com</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">Large bid/ask walls marked for watchlist pairs</div>
+      <div class="check-sub">Add walls to TradingView chart — note which pair has clearest setup</div>
+      <div class="check-tool">→ Fastbull.com order book — check before session opens</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">8</span>Volume Profile — TradingView VPVR</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">POC and value area marked for watchlist pairs</div>
+      <div class="check-sub">Identify which pair has POC or HVN aligning with structure zone</div>
+      <div class="check-tool">→ TradingView VPVR indicator — add to all watchlist charts</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">🎯 Pick Your Best Pair for the Session</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">One pair selected with most confluences aligned</div>
+      <div class="check-sub">Most confluences + clearest structure + DXY aligned = today's focus pair</div>
+      <div class="check-tool">→ Use scanner above to identify — max 2 pairs per session</div>
+    </div>
+  </div>
+</div>
+
+<div class="selected-pair-input">
+  <label>Today's Focus Pair:</label>
+  <input type="text" id="focusPair" placeholder="GBPUSD" maxlength="10" />
+</div>
+
+<div class="divider"></div>
+
+<!-- ======================== -->
+<!-- PHASE 3: SESSION -->
+<!-- ======================== -->
+<div class="phase">🎯 Phase 3 — During Kill Zone (London 10am–1pm / NY 3pm–6pm Nairobi)</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">9</span>ICT Confirmation at Zone</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">Price reached pre-marked structure level with OB or FVG</div>
+      <div class="check-sub">Not chasing — price came to your level, not you chasing price</div>
+      <div class="check-tool">→ TradingView SMC Indicator</div>
+    </div>
+  </div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">Liquidity sweep complete — stop hunt visible</div>
+      <div class="check-sub">Price swept equal highs/lows or swing point then reversed back</div>
+      <div class="check-tool">→ TradingView — wick through level then closes back inside</div>
+    </div>
+  </div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">Price in discount (buys) or premium zone (sells)</div>
+      <div class="check-sub">Below 50% of range for buys / Above 50% for sells</div>
+      <div class="check-tool">→ TradingView Fibonacci on current range — check 50% level</div>
+    </div>
+  </div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">Stop cluster at zone — liquidity to grab nearby</div>
+      <div class="check-sub">Retail stops sitting at level — wait for grab then enter</div>
+      <div class="check-tool">→ Investinglive + Oanda pending orders</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">10</span>Final Blockers Before Entry</div>
+  <div class="blocker-item" onclick="toggleBlocker(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="blocker-title">No red news within 30 minutes</div>
+      <div class="blocker-sub">→ Forexfactory — check again right before entry</div>
+    </div>
+  </div>
+  <div class="blocker-item" onclick="toggleBlocker(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="blocker-title">Inside kill zone — not Asian session</div>
+      <div class="blocker-sub">London 10am–1pm or NY 3pm–6pm Nairobi only</div>
+    </div>
+  </div>
+  <div class="blocker-item" onclick="toggleBlocker(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="blocker-title">Emotionally neutral — no revenge trading</div>
+      <div class="blocker-sub">One loss means nothing — think in probabilities</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ======================== -->
+<!-- PHASE 4: ENTRY -->
+<!-- ======================== -->
+<div class="phase">🔬 Phase 4 — Entry Confirmation (ATAS Footprint)</div>
+
+<!-- SCORE BAR -->
+<div class="score-bar">
+  <div>
+    <div class="score-label">Confluence Score</div>
+    <div><span class="score-value" id="scoreVal">0</span><span class="score-max"> / 12</span></div>
+  </div>
+  <div class="verdict no-trade" id="verdict">No Trade</div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span class="step-num">11</span>Footprint Signal — ATAS 5m/15m</div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">Absorption or delta divergence on footprint</div>
+      <div class="check-sub">High volume but price not moving / delta flipping against price direction</div>
+      <div class="check-tool">→ ATAS — 5m or 15m footprint on focus pair</div>
+    </div>
+  </div>
+  <div class="check-item" onclick="toggleCheck(this)">
+    <div class="check-box"></div>
+    <div class="check-content">
+      <div class="check-title">5m market structure shift confirmed</div>
+      <div class="check-sub">Higher high after bullish footprint / Lower low after bearish footprint</div>
+      <div class="check-tool">→ TradingView 5m — wait for this before entering</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- TRADE PLAN -->
+<div class="section">
+  <div class="section-title">📝 Trade Plan</div>
+  <textarea class="notes-box" placeholder="Pair:
+Direction: Long / Short
+Entry price:
+Stop Loss:
+Take Profit:
+Risk/Reward:
+Entry time (Nairobi):
+Confluences hit:
+Notes:"></textarea>
+</div>
+
+<button class="reset-btn" onclick="resetAll()">↺ Reset Checklist</button>
+
+<script>
+  const PAIRS = ['EUR/USD','GBP/USD','USD/JPY','AUD/USD','USD/CAD','NZD/USD','USD/CHF','GBP/JPY'];
+  const DOT_LABELS = ['COT','DXY','Sent','Opt','Lvl'];
+  const DOT_COLORS = ['#c9a84c','#5588ff','#ff88cc','#88ffee','#ffaa55'];
+
+  let pairState = {};
+  PAIRS.forEach(p => { pairState[p] = { dots: [false,false,false,false,false], watch: false, skip: false }; });
+
+  function addCustomPair() {
+    const input = document.getElementById('customPairInput');
+    const errEl = document.getElementById('customPairError');
+    const val = input.value.trim().toUpperCase().replace('/','');
+    if (!val) { errEl.style.display = 'block'; return; }
+    // Format with slash if 6 chars
+    const formatted = val.length === 6 ? val.slice(0,3) + '/' + val.slice(3) : val;
+    if (PAIRS.includes(formatted)) { errEl.style.display = 'block'; return; }
+    errEl.style.display = 'none';
+    PAIRS.push(formatted);
+    pairState[formatted] = { dots: [false,false,false,false,false], watch: false, skip: false };
+    input.value = '';
+    buildScanner();
+  }
+
+  function buildScanner() {
+    const grid = document.getElementById('scannerGrid');
+    grid.innerHTML = '';
+    PAIRS.forEach(pair => {
+      const st = pairState[pair];
+      const score = st.dots.filter(Boolean).length;
+      const card = document.createElement('div');
+      card.className = 'pair-card' + (st.watch ? ' watchlist' : '') + (st.skip ? ' skip' : '');
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="pair-name">${pair}</div>
+          <div class="pair-rank">Score: <span>${score}/5</span></div>
+        </div>
+        <div class="pair-dots-wrap">
+          ${DOT_LABELS.map((lbl,i) => `
+            <div class="dot-item" onclick="toggleDot('${pair}',${i})">
+              <div class="dot" style="background:${st.dots[i] ? DOT_COLORS[i] : '#2a2d35'};border-color:${st.dots[i] ? DOT_COLORS[i] : '#333'}"></div>
+              <div class="dot-label">${lbl}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="pair-actions">
+          <div class="pair-btn watch ${st.watch ? 'active' : ''}" onclick="toggleWatch('${pair}')">👁 Watch</div>
+          <div class="pair-btn skip-btn ${st.skip ? 'active' : ''}" onclick="toggleSkip('${pair}')">✕ Skip</div>
+          <div class="pair-btn delete-btn" onclick="deletePair('${pair}')">🗑</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+    updateWatchlist();
+  }
+
+  function deletePair(pair) {
+    const idx = PAIRS.indexOf(pair);
+    if (idx !== -1) { PAIRS.splice(idx, 1); delete pairState[pair]; }
+    buildScanner();
+  }
+
+  function toggleDot(pair, idx) {
+    pairState[pair].dots[idx] = !pairState[pair].dots[idx];
+    buildScanner();
+  }
+
+  function toggleWatch(pair) {
+    pairState[pair].watch = !pairState[pair].watch;
+    if (pairState[pair].watch) pairState[pair].skip = false;
+    buildScanner();
+  }
+
+  function toggleSkip(pair) {
+    pairState[pair].skip = !pairState[pair].skip;
+    if (pairState[pair].skip) pairState[pair].watch = false;
+    buildScanner();
+  }
+
+  function updateWatchlist() {
+    const container = document.getElementById('watchlistPairs');
+    const watched = PAIRS.filter(p => pairState[p].watch);
+    if (watched.length === 0) {
+      container.innerHTML = '<span class="watchlist-empty">No pairs added yet — tap 👁 Watch on pairs above</span>';
+    } else {
+      container.innerHTML = watched.map(p => {
+        const score = pairState[p].dots.filter(Boolean).length;
+        return `<div class="watchlist-tag">${p} (${score}/5)</div>`;
+      }).join('');
+    }
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : n; }
+
+  function updateClocks() {
+    const now = new Date();
+    const nai = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' }));
+    document.getElementById('naiClk').textContent = pad(nai.getHours()) + ':' + pad(nai.getMinutes()) + ':' + pad(nai.getSeconds());
+    const lon = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/London' }));
+    document.getElementById('lonClk').textContent = pad(lon.getHours()) + ':' + pad(lon.getMinutes()) + ':' + pad(lon.getSeconds());
+    const lonH = lon.getHours() + lon.getMinutes() / 60;
+    const lonKill = lonH >= 7 && lonH < 10;
+    const lonOpen = lonH >= 7 && lonH < 17;
+    document.getElementById('lonStatus').textContent = lonKill ? '🟢 Kill Zone' : lonOpen ? '🟡 Open' : '🔴 Closed';
+    document.getElementById('lonStatus').className = 'clock-status ' + (lonOpen ? 'open' : 'closed');
+    const ny = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    document.getElementById('nyClk').textContent = pad(ny.getHours()) + ':' + pad(ny.getMinutes()) + ':' + pad(ny.getSeconds());
+    const nyH = ny.getHours() + ny.getMinutes() / 60;
+    const nyKill = nyH >= 7 && nyH < 10;
+    const nyOpen = nyH >= 8 && nyH < 17;
+    document.getElementById('nyStatus').textContent = nyKill ? '🟢 Kill Zone' : nyOpen ? '🟡 Open' : '🔴 Closed';
+    document.getElementById('nyStatus').className = 'clock-status ' + (nyOpen ? 'open' : 'closed');
+  }
+
+  setInterval(updateClocks, 1000);
+  updateClocks();
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    updateScore();
+  }
+
+  function toggleBlocker(el) {
+    el.classList.toggle('checked');
+  }
+
+  function setBias(btn) {
+    document.querySelectorAll('.bias-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function updateScore() {
+    const checked = document.querySelectorAll('.check-item.checked').length;
+    document.getElementById('scoreVal').textContent = checked;
+    const verdict = document.getElementById('verdict');
+    if (checked < 5) { verdict.textContent = 'No Trade'; verdict.className = 'verdict no-trade'; }
+    else if (checked < 8) { verdict.textContent = 'Caution'; verdict.className = 'verdict caution'; }
+    else if (checked < 10) { verdict.textContent = 'Good Setup ✓'; verdict.className = 'verdict good'; }
+    else { verdict.textContent = 'High Conviction ✓✓'; verdict.className = 'verdict take-trade'; }
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.check-item').forEach(el => el.classList.remove('checked'));
+    document.querySelectorAll('.blocker-item').forEach(el => el.classList.remove('checked'));
+    document.querySelectorAll('.bias-btn').forEach(el => el.classList.remove('active'));
+    document.querySelector('.notes-box').value = '';
+    document.getElementById('focusPair').value = '';
+    document.getElementById('customPairInput').value = '';
+    // Reset to default pairs only
+    PAIRS.length = 0;
+    ['EUR/USD','GBP/USD','USD/JPY','AUD/USD','USD/CAD','NZD/USD','USD/CHF','GBP/JPY'].forEach(p => PAIRS.push(p));
+    PAIRS.forEach(p => { pairState[p] = { dots: [false,false,false,false,false], watch: false, skip: false }; });
+    buildScanner();
+    updateScore();
+  }
+
+  buildScanner();
+  updateScore();
+</script>
+</body>
+</html>
